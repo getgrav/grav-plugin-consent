@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Grav\Plugin\Consent;
 
 use Grav\Common\Grav;
+use Grav\Common\Uri;
 use Grav\Framework\Psr7\Response;
 use Psr\Http\Message\ResponseInterface;
 use RocketTheme\Toolbox\Event\Event;
@@ -164,21 +165,15 @@ final class DecisionHandler
         return $path !== '' ? $path : '/';
     }
 
+    /**
+     * The visitor's address, as core resolves it: forwarding headers count
+     * only when the site trusts them under `system.http_x_forwarded`.
+     */
     private function clientIp(): string
     {
-        foreach (['HTTP_CF_CONNECTING_IP', 'HTTP_X_FORWARDED_FOR', 'REMOTE_ADDR'] as $key) {
-            $value = trim((string)($_SERVER[$key] ?? ''));
-            if ($value === '') {
-                continue;
-            }
-            // X-Forwarded-For is a chain; the client is the first entry.
-            $value = trim(explode(',', $value)[0]);
-            if (filter_var($value, FILTER_VALIDATE_IP)) {
-                return $value;
-            }
-        }
+        $ip = (string) Uri::ip();
 
-        return '';
+        return $ip === 'UNKNOWN' ? '' : $ip;
     }
 
     private function sameOrigin(): bool

@@ -1,3 +1,9 @@
+# v1.0.5
+## 12/02/2026
+
+1. [](#security)
+    * The hashed visitor address in the consent log now comes from Grav core, so forwarding headers (`CF-Connecting-IP`, `X-Forwarded-For`) count only when the site trusts them under `system.http_x_forwarded`.
+
 # v1.0.4
 ## 10/15/2026
 
